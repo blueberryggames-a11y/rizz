@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AniStream</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0f;
+  --surface:#12121a;
+  --card:#1a1a26;
+  --border:#2a2a3d;
+  --accent:#e84393;
+  --accent2:#7c3aed;
+  --text:#f0eeff;
+  --muted:#8884a8;
+  --tag-bg:#1e1e2e;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* NAV */
+nav{display:flex;align-items:center;gap:1rem;padding:0.9rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,15,0.94);backdrop-filter:blur(12px);z-index:100}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;flex-shrink:0}
+.nav-search{display:flex;gap:8px;flex:1;max-width:500px;margin-left:auto}
+.nav-search input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:0.5rem 1rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border 0.2s}
+.nav-search input:focus{border-color:var(--accent)}
+.nav-search input::placeholder{color:var(--muted)}
+.btn{padding:0.5rem 1.2rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;border:none;transition:all 0.2s;white-space:nowrap}
+.btn-accent{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:500}
+.btn-accent:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+
+/* PAGES */
+.page{display:none;padding:2rem;max-width:1300px;margin:0 auto}
+.page.active{display:block}
+
+/* HOME */
+.hero{text-align:center;padding:3rem 1rem 2.5rem}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,5.5rem);letter-spacing:3px;line-height:1;margin-bottom:0.5rem}
+.hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:1rem;margin-bottom:2rem}
+.hero-search{display:flex;gap:8px;max-width:520px;margin:0 auto}
+.hero-search input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:0.8rem 1.25rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:16px;outline:none;transition:border 0.2s}
+.hero-search input:focus{border-color:var(--accent)}
+.hero-search input::placeholder{color:var(--muted)}
+.hero-search .btn-accent{padding:0.8rem 1.5rem;font-size:15px;border-radius:10px}
+
+/* SECTION */
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.section-title span{color:var(--accent)}
+
+/* GRIDS */
+.anime-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:1rem}
+.anime-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all 0.22s;position:relative}
+.anime-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 8px 28px rgba(232,67,147,0.15)}
+.anime-card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
+.anime-card .no-poster{width:100%;aspect-ratio:2/3;background:linear-gradient(160deg,#1a1a2e,#16213e);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:2.5rem}
+.anime-info{padding:0.6rem 0.75rem}
+.anime-info h3{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.anime-info .meta{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--tag-bg);color:var(--muted);border:1px solid var(--border)}
+.tag.type{color:var(--accent);border-color:rgba(232,67,147,0.3)}
+
+/* SEARCH */
+.results-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.results-header h2{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:1px}
+.results-count{color:var(--muted);font-size:14px}
+
+/* DETAIL */
+.back-btn{display:inline-flex;align-items:center;gap:0.4rem;color:var(--muted);font-size:14px;cursor:pointer;margin-bottom:1.5rem;background:none;border:none;font-family:'DM Sans',sans-serif;padding:0}
+.back-btn:hover{color:var(--text)}
+.detail-layout{display:flex;gap:2rem;margin-bottom:2.5rem;align-items:flex-start}
+.detail-poster{width:190px;flex-shrink:0;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.detail-poster img,.detail-poster .no-poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1a1a2e,#16213e);color:var(--muted);font-size:3rem}
+.detail-meta h1{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:2px;line-height:1.1;margin-bottom:0.75rem}
+.detail-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.detail-tags .tag{font-size:13px;padding:4px 10px}
+
+/* EPISODE LIST */
+.ep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:0.75rem;margin-top:1rem}
+.ep-card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer;transition:all 0.2s}
+.ep-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ep-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ep-card .no-snap{width:100%;aspect-ratio:16/9;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.5rem}
+.ep-label{padding:0.5rem 0.65rem;font-size:12px;font-weight:500;color:var(--text)}
+.ep-label small{color:var(--muted);font-weight:400;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* PLAYER */
+.player-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;margin-bottom:1rem}
+.player-wrap{position:relative;padding-top:56.25%;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--border)}
+.player-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.player-controls{display:flex;gap:1rem;margin-top:1rem;align-items:center;flex-wrap:wrap}
+.player-controls .ep-indicator{color:var(--muted);font-size:14px;margin:0 auto 0 0}
+
+/* UTIL */
+.loading{display:flex;align-items:center;justify-content:center;padding:4rem 1rem;color:var(--muted);font-size:14px;gap:0.75rem}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error-box{background:rgba(232,67,147,0.08);border:1px solid rgba(232,67,147,0.3);border-radius:10px;padding:1rem 1.25rem;color:#f472b6;font-size:14px;margin:1rem 0;line-height:1.6}
+.empty{text-align:center;padding:5rem 1rem;color:var(--muted)}
+.empty .icon{font-size:3.5rem;margin-bottom:1rem;opacity:0.35}
+.empty p{font-size:15px}
+
+/* CONFIG BANNER */
+#configBanner{background:var(--card);border:1px solid rgba(232,67,147,0.4);border-radius:10px;padding:1rem 1.25rem;margin-bottom:2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+#configBanner p{font-size:14px;color:var(--muted);flex:1}
+#configBanner input{flex:1;min-width:220px;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.75rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+#configBanner input:focus{border-color:var(--accent)}
+
+@media(max-width:640px){
+  nav{padding:0.75rem 1rem;gap:0.75rem}
+  .nav-search{display:none}
+  .page{padding:1rem}
+  .detail-layout{flex-direction:column}
+  .detail-poster{width:140px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">AniStream</div>
+  <div class="nav-search">
+    <input id="navQ" type="text" placeholder="Search anime…" onkeydown="if(event.key==='Enter')runSearch('nav')">
+    <button class="btn btn-accent" onclick="runSearch('nav')">Search</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div id="configBanner">
+    <p>⚙️ Paste your Cloudflare Worker URL below (see <code>worker.js</code> instructions). Leave blank to try direct API.</p>
+    <input id="workerInput" type="text" placeholder="https://anistream-proxy.YOUR-NAME.workers.dev" />
+    <button class="btn btn-accent" onclick="saveWorker()">Save</button>
+  </div>
+  <div class="hero">
+    <h1>Watch Anime<br><span>Free &amp; Fast</span></h1>
+    <p>Thousands of titles — sub &amp; dub, HD quality, no ads.</p>
+    <div class="hero-search">
+      <input id="heroQ" type="text" placeholder="e.g. Demon Slayer, One Piece…" onkeydown="if(event.key==='Enter')runSearch('hero')">
+      <button class="btn btn-accent" onclick="runSearch('hero')">Search</button>
+    </div>
+  </div>
+  <div style="margin-top:1.5rem">
+    <div class="section-title">Recently <span>Aired</span></div>
+    <div id="latestGrid" class="anime-grid">
+      <div class="loading"><div class="spinner"></div>Loading latest…</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH RESULTS -->
+<div class="page" id="page-search">
+  <button class="back-btn" onclick="showPage('home')">← Home</button>
+  <div class="results-header">
+    <h2 id="searchHeading">Results</h2>
+    <span class="results-count" id="resultsCount"></span>
+  </div>
+  <div id="searchGrid" class="anime-grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div class="page" id="page-detail">
+  <button class="back-btn" id="detailBack">← Back</button>
+  <div class="detail-layout">
+    <div class="detail-poster" id="detailPoster"></div>
+    <div class="detail-meta" id="detailMeta"></div>
+  </div>
+  <div class="section-title">Episodes</div>
+  <div id="epGrid" class="ep-grid"></div>
+</div>
+
+<!-- PLAYER -->
+<div class="page" id="page-player">
+  <button class="back-btn" id="playerBack">← Back to episodes</button>
+  <div class="player-title" id="playerTitle"></div>
+  <div class="player-wrap">
+    <iframe id="playerFrame" allowfullscreen allow="autoplay; fullscreen" scrolling="no"></iframe>
+  </div>
+  <div class="player-controls" id="playerControls"></div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const UPSTREAM = 'https://operate-moonrise-riddance.ngrok-free.dev';
+let WORKER = localStorage.getItem('anistream_worker') || '';
+
+function getBase() { return WORKER || UPSTREAM; }
+
+function saveWorker() {
+  WORKER = document.getElementById('workerInput').value.trim().replace(/\/$/, '');
+  localStorage.setItem('anistream_worker', WORKER);
+  loadLatest();
+  document.getElementById('configBanner').style.opacity = '0.5';
+  setTimeout(() => document.getElementById('configBanner').style.opacity = '1', 600);
+}
+
+if (WORKER) document.getElementById('workerInput').value = WORKER;
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let S = { animeSession: null, animeTitle: '', poster: '', episodes: [], epIdx: 0, prevPage: 'home' };
+
+// ─── ROUTING ─────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ─── FETCH ───────────────────────────────────────────────────────────────────
+async function api(path) {
+  const base = getBase();
+  const url = base + path;
+  const opts = { headers: { 'ngrok-skip-browser-warning': '1' } };
+  const r = await fetch(url, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function runSearch(from) {
+  const q = document.getElementById(from === 'hero' ? 'heroQ' : 'navQ').value.trim();
+  if (!q) return;
+  document.getElementById('heroQ').value = q;
+  document.getElementById('navQ').value = q;
+  doSearch(q);
+}
+
+async function doSearch(q) {
+  document.getElementById('searchHeading').textContent = 'Results for "' + q + '"';
+  document.getElementById('resultsCount').textContent = '';
+  document.getElementById('searchGrid').innerHTML = loading('Searching…');
+  showPage('search');
+  try {
+    const data = await api('/search?q=' + encodeURIComponent(q));
+    document.getElementById('resultsCount').textContent = data.length + ' result' + (data.length !== 1 ? 's' : '');
+    if (!data.length) { document.getElementById('searchGrid').innerHTML = empty('No results found'); return; }
+    document.getElementById('searchGrid').innerHTML = data.map(a => cardHTML(a)).join('');
+  } catch (e) {
+    document.getElementById('searchGrid').innerHTML = err('Search failed: ' + e.message + corsHint());
+  }
+}
+
+// ─── LATEST ──────────────────────────────────────────────────────────────────
+async function loadLatest() {
+  document.getElementById('latestGrid').innerHTML = loading('Loading latest episodes…');
+  try {
+    const data = await api('/latest?page=1');
+    if (!data || !data.length) { document.getElementById('latestGrid').innerHTML = empty('Nothing recent found'); return; }
+    const seen = new Set();
+    const unique = data.filter(ep => {
+      const key = ep.anime_session || ep.session || ep.anime_title;
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    }).slice(0, 20);
+    document.getElementById('latestGrid').innerHTML = unique.map(ep => {
+      const session = ep.anime_session || ep.session || '';
+      const title = ep.anime_title || ep.title || 'Unknown';
+      const poster = ep.poster || '';
+      const epNum = ep.episode || '';
+      return `<div class="anime-card" onclick="loadDetail('${x(session)}','${x(title)}','${x(poster)}')">
+        ${poster ? `<img src="${poster}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        <div class="no-poster" style="${poster ? 'display:none' : ''}">🎌</div>
+        <div class="anime-info"><h3>${title}</h3>
+        <div class="meta">${epNum ? `<span class="tag type">EP ${epNum}</span>` : ''}</div></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    document.getElementById('latestGrid').innerHTML = err('Could not load latest: ' + e.message + corsHint());
+  }
+}
+
+function cardHTML(a) {
+  return `<div class="anime-card" onclick="loadDetail('${x(a.session)}','${x(a.title)}','${x(a.poster||'')}')">
+    ${a.poster ? `<img src="${a.poster}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+    <div class="no-poster" style="${a.poster ? 'display:none' : ''}">🎌</div>
+    <div class="anime-info">
+      <h3>${a.title || 'Unknown'}</h3>
+      <div class="meta">
+        ${a.type ? `<span class="tag type">${a.type}</span>` : ''}
+        ${a.year ? `<span class="tag">${a.year}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── DETAIL ──────────────────────────────────────────────────────────────────
+async function loadDetail(session, title, poster, fromPage) {
+  S.animeSession = session;
+  S.animeTitle = title;
+  S.poster = poster;
+  S.prevPage = fromPage || 'search';
+  document.getElementById('detailBack').onclick = () => showPage(S.prevPage);
+  document.getElementById('detailPoster').innerHTML = poster
+    ? `<img src="${poster}" alt="${title}" onerror="this.outerHTML='<div class=no-poster>🎌</div>'">`
+    : `<div class="no-poster">🎌</div>`;
+  document.getElementById('detailMeta').innerHTML = `<h1>${title}</h1><div class="detail-tags"></div><p style="color:var(--muted);font-size:14px;margin-top:0.5rem">Loading episodes…</p>`;
+  document.getElementById('epGrid').innerHTML = loading('Fetching episode list…');
+  showPage('detail');
+  try {
+    const eps = await api('/episodes?session=' + session);
+    S.episodes = eps;
+    document.getElementById('detailMeta').querySelector('p').textContent = eps.length + ' episodes';
+    document.getElementById('epGrid').innerHTML = eps.map((ep, i) => `
+      <div class="ep-card" onclick="playEp(${i})">
+        ${ep.snapshot ? `<img src="${ep.snapshot}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        <div class="no-snap" style="${ep.snapshot ? 'display:none' : ''}">▶</div>
+        <div class="ep-label">Episode ${ep.number || i + 1}
+          ${ep.title && ep.title !== 'Episode ' + (ep.number || i + 1) ? `<small>${ep.title}</small>` : ''}
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    document.getElementById('epGrid').innerHTML = err('Failed to load episodes: ' + e.message);
+  }
+}
+
+// ─── PLAYER ──────────────────────────────────────────────────────────────────
+function playEp(idx) {
+  const ep = S.episodes[idx];
+  if (!ep) return;
+  S.epIdx = idx;
+  const base = getBase();
+  const title = S.animeTitle + ' — Episode ' + (ep.number || idx + 1);
+  document.getElementById('playerTitle').textContent = title;
+  document.getElementById('playerFrame').src =
+    `${base}/embed?anime_session=${S.animeSession}&episode_session=${ep.session}&title=${encodeURIComponent(ep.title || title)}`;
+  document.getElementById('playerBack').onclick = () => showPage('detail');
+  renderPlayerControls(idx);
+  showPage('player');
+  // prefetch next
+  const next = S.episodes[idx + 1];
+  if (next) fetch(`${base}/prefetch?anime_session=${S.animeSession}&episode_session=${next.session}`,
+    { headers: { 'ngrok-skip-browser-warning': '1' } }).catch(() => {});
+}
+
+function renderPlayerControls(idx) {
+  const total = S.episodes.length;
+  const ep = S.episodes[idx];
+  document.getElementById('playerControls').innerHTML = `
+    ${idx > 0 ? `<button class="btn btn-ghost" onclick="playEp(${idx - 1})">← Prev</button>` : ''}
+    <span class="ep-indicator">Episode ${ep.number || idx + 1} / ${total}</span>
+    ${idx < total - 1 ? `<button class="btn btn-accent" onclick="playEp(${idx + 1})">Next →</button>` : ''}
+  `;
+}
+
+window.addEventListener('message', e => {
+  if (e.data?.type === 'nextEpisode') playEp(S.epIdx + 1);
+  if (e.data?.type === 'openEpisodes') showPage('detail');
+});
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function x(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function loading(msg) { return `<div class="loading"><div class="spinner"></div>${msg}</div>`; }
+function empty(msg) { return `<div class="empty"><div class="icon">🔍</div><p>${msg}</p></div>`; }
+function err(msg) { return `<div class="error-box">${msg}</div>`; }
+function corsHint() {
+  return WORKER ? '' : '<br><br><strong>CORS error?</strong> Deploy <code>worker.js</code> to Cloudflare Workers and paste your worker URL in the box at the top of the page.';
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+loadLatest();
+</script>
+</body>
+</html>
